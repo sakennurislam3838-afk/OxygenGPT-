@@ -4,426 +4,689 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050a10">
+<meta name="theme-color" content="#080d14">
 <title>OxygenGPT by Blen</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;min-height:100vh;background:#050a10;color:#eafaff;
- font-family:"Segoe UI",Tahoma,sans-serif;
- display:flex;flex-direction:column;
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-variant-numeric: lining-nums;
 }
 
-header{
- height:76px;padding:12px 18px;display:flex;align-items:center;
- gap:13px;background:#080e16;border-bottom:1px solid #123044;
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #080d14;
+  color: #eafaff;
+  display: flex;
+  flex-direction: column;
 }
-.atom{
- width:46px;height:46px;border:2px solid #00cfff;border-radius:50%;
- display:grid;place-items:center;color:#00dfff;font-size:27px;
- box-shadow:0 0 15px #00cfff,0 0 30px #007bff55;
- animation:glow 3s infinite;
-}
-@keyframes glow{50%{box-shadow:0 0 25px #00cfff,0 0 45px #007bff99}}
-.brand{font-size:21px;font-weight:650}
-.brand span{display:block;margin-top:3px;color:#00cfff;font-size:10px;letter-spacing:2px}
 
-main{
- width:100%;max-width:900px;margin:auto;padding:18px;
- flex:1;display:flex;flex-direction:column;
+button, input, select {
+  font: inherit;
 }
-.welcome{text-align:center;margin:auto 0}
-.welcome h1{font-size:32px;font-weight:600;text-shadow:0 0 20px #00bfff55}
-.welcome p{color:#819dad}
 
-#messages{display:flex;flex-direction:column;gap:14px;padding:15px 0}
-.message{
- max-width:90%;padding:13px 17px;border-radius:16px;
- font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
- animation:appear .25s ease;
+header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border-bottom: 1px solid #123044;
+  background: #080d14;
 }
-@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.user{align-self:flex-end;background:#06415d;border:1px solid #087ca8;border-bottom-right-radius:5px}
-.bot{align-self:flex-start;background:#101e2b;border:1px solid #174258;border-bottom-left-radius:5px}
 
-form{
- display:flex;align-items:center;gap:8px;padding:10px;
- border:1px solid #174258;border-radius:18px;background:#0b1520;
- box-shadow:0 0 20px #007bff18;
+.logo {
+  width: 46px;
+  height: 46px;
+  border: 2px solid #00cfff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #00d9ff;
+  font-size: 29px;
+  box-shadow: 0 0 18px #00bfff66;
+  animation: logoGlow 3s infinite alternate;
 }
-form:focus-within{border-color:#00bde8;box-shadow:0 0 18px #00bde833}
-input[type=text]{
- flex:1;min-width:0;padding:9px;background:transparent;border:0;
- outline:0;color:white;font:16px "Segoe UI",Tahoma,sans-serif;
-}
-input::placeholder{color:#668091}
-button{
- border:0;border-radius:12px;padding:11px 15px;background:#00bde8;
- color:#00131c;font:600 15px "Segoe UI",Tahoma,sans-serif;cursor:pointer;
-}
-button:disabled{opacity:.45;cursor:not-allowed}
-.tool-btn{background:#122737;color:#bcefff;border:1px solid #20516a}
-.tool-btn:active,button:active{transform:scale(.96)}
-#send{font-size:20px;padding:9px 16px}
 
-.atom-wrap{position:relative}
-.atom-button{
- width:43px;height:43px;border-radius:50%;padding:0;
- background:#0b2534;color:#00dfff;border:1px solid #00bde8;
- font-size:24px;box-shadow:0 0 13px #00bde855;
+@keyframes logoGlow {
+  from { box-shadow: 0 0 8px #00bfff44; }
+  to { box-shadow: 0 0 23px #00bfff99; }
 }
-.attach-menu{
- display:none;position:absolute;bottom:55px;left:0;width:145px;
- padding:8px;background:#101e2b;border:1px solid #176080;
- border-radius:13px;z-index:5;box-shadow:0 0 20px #00bde833;
-}
-.attach-menu.open{display:grid;gap:7px}
-.attach-menu button{width:100%;text-align:left;background:#142d3d;color:#eafaff}
 
-#preview{display:none;gap:9px;align-items:center;margin:10px 0;flex-wrap:wrap}
-#preview img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #00bde8}
-.preview-note{font-size:12px;color:#8ba8b9}
-.remove-photo{background:#48212b;color:white;padding:7px 10px}
+.brand {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: .2px;
+}
 
-.loading-atom{
- width:27px;height:27px;display:inline-block;vertical-align:middle;
- margin-right:9px;border:2px solid #ffe56b;border-left-color:white;
- border-right-color:white;border-radius:50%;
- animation:spin 1.3s linear infinite;
- box-shadow:0 0 10px #ffe56b88;
+.brand span {
+  display: block;
+  color: #00cfff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 3px;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-.dots span{animation:blink 1.1s infinite;opacity:.2}
-.dots span:nth-child(2){animation-delay:.2s}
-.dots span:nth-child(3){animation-delay:.4s}
-@keyframes blink{50%{opacity:1;text-shadow:0 0 10px #00cfff}}
 
-.voice-panel{
- display:none;position:fixed;inset:0;z-index:20;
- background:#03080df5;align-items:center;justify-content:center;
- flex-direction:column;gap:25px;padding:25px;
+main {
+  width: 100%;
+  max-width: 850px;
+  margin: auto;
+  padding: 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
-.voice-panel.open{display:flex}
-.voice-title{font-size:22px;color:#eafaff}
-.voice-subtitle{color:#86a8ba;text-align:center}
-.voice-orb{
- width:190px;height:190px;border-radius:50%;background:#020407;
- border:2px solid #00cfff;box-shadow:0 0 20px #00cfff,0 0 65px #007bff66;
- display:flex;align-items:center;justify-content:center;gap:22px;
- animation:orbPulse 3s infinite;
-}
-@keyframes orbPulse{50%{box-shadow:0 0 35px #00cfff,0 0 90px #007bff99}}
-.eye{
- width:32px;height:43px;background:#f5ffff;border-radius:50%;
- box-shadow:0 0 12px #dffaff;
- animation:blinkEye 5s infinite;
-}
-@keyframes blinkEye{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
-.voice-orb.speaking{animation:talk .35s infinite alternate}
-@keyframes talk{to{transform:scale(1.045);box-shadow:0 0 45px #00cfff,0 0 100px #007bff}}
-.voice-controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.voice-status{color:#00cfff;min-height:22px}
-footer{text-align:center;color:#456477;padding:15px;font-size:12px}
 
-@media(max-width:600px){
- main{padding:12px}
- .welcome h1{font-size:27px}
- .message{max-width:94%;font-size:14px}
- header{padding:12px 15px}
- form{gap:5px;padding:8px}
- .tool-btn{padding:10px}
+.welcome {
+  text-align: center;
+  margin: auto 0;
+}
+
+.welcome h1 {
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.welcome p {
+  color: #8da9b8;
+}
+
+#messages {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 15px 0;
+}
+
+.message {
+  padding: 13px 16px;
+  border-radius: 15px;
+  max-width: 88%;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  align-self: flex-end;
+  background: #063b55;
+}
+
+.bot {
+  align-self: flex-start;
+  background: #111f2b;
+  border: 1px solid #174258;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.loading-atom {
+  color: #fff2a8;
+  font-size: 23px;
+  display: inline-block;
+  animation: spin 2s linear infinite;
+  text-shadow: 0 0 9px #ffe98b;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid #174258;
+  border-radius: 18px;
+  background: #0c1721;
+}
+
+#input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: white;
+  font-size: 16px;
+  padding: 9px 4px;
+}
+
+.send {
+  background: #00bde8;
+  color: #00131c;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.atom-button {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  border: 1px solid #00cfff;
+  border-radius: 50%;
+  color: #00d9ff;
+  background: #071c29;
+  font-size: 25px;
+  cursor: pointer;
+  transition: .35s;
+}
+
+.atom-button.active {
+  transform: translateY(-9px) rotate(180deg) scale(1.13);
+  box-shadow: 0 0 20px #00cfff88;
+}
+
+.photo-menu {
+  display: none;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.photo-menu.show {
+  display: flex;
+  animation: menuIn .25s ease;
+}
+
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.photo-menu button {
+  border: 1px solid #00bde8;
+  color: #dffaff;
+  background: #102534;
+  padding: 10px 17px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+#photoPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.preview-item {
+  position: relative;
+}
+
+.preview-item img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #00bde8;
+}
+
+.preview-item button {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  border: 0;
+  border-radius: 50%;
+  background: #e54848;
+  color: white;
+  width: 22px;
+  height: 22px;
+}
+
+footer {
+  text-align: center;
+  color: #567080;
+  padding: 14px;
+  font-size: 12px;
+}
+
+/* Голосовой ассистент */
+
+.assistant {
+  position: fixed;
+  right: 17px;
+  top: 45%;
+  z-index: 10;
+}
+
+.orb {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 2px solid #00cfff;
+  background: radial-gradient(circle at 35% 30%, #26343d, #020609 70%);
+  box-shadow: 0 0 15px #00cfff88, inset 0 0 14px #00cfff22;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.orb.listening {
+  box-shadow: 0 0 28px #00e5ff, 0 0 55px #008cff77;
+  animation: pulse 1.2s infinite alternate;
+}
+
+@keyframes pulse {
+  to { transform: scale(1.07); }
+}
+
+.eye {
+  width: 13px;
+  height: 19px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #fff;
+  animation: blink 5s infinite;
+}
+
+.eye:nth-child(2) {
+  animation-delay: .15s;
+}
+
+@keyframes blink {
+  0%, 45%, 49%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(.08); }
+}
+
+.voice-panel {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 90px;
+  width: 230px;
+  padding: 14px;
+  background: #101f2b;
+  border: 1px solid #00bde8;
+  border-radius: 15px;
+  box-shadow: 0 0 20px #00bde833;
+}
+
+.voice-panel.show {
+  display: block;
+}
+
+.voice-panel p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.voice-panel select,
+.voice-panel button {
+  width: 100%;
+  padding: 9px;
+  margin-top: 8px;
+  border-radius: 9px;
+  border: 1px solid #24536a;
+  background: #08141d;
+  color: white;
+}
+
+.voice-panel button {
+  background: #007fa5;
+  cursor: pointer;
+}
+
+#startup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #050a10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: opacity .7s;
+}
+
+.start-atom {
+  font-size: 75px;
+  color: #fff0a0;
+  text-shadow: 0 0 18px #ffe98b;
+  animation: spin 2.5s linear infinite;
+}
+
+.start-text {
+  margin-top: 22px;
+  letter-spacing: 3px;
+  color: #d8e7ef;
+}
+
+.dots span {
+  animation: dot 1.2s infinite;
+  opacity: .2;
+}
+
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes dot {
+  0%, 80%, 100% { opacity: .2; }
+  40% { opacity: 1; }
+}
+
+@media(max-width:500px) {
+  main { padding: 14px; }
+  .assistant { right: 12px; top: auto; bottom: 105px; }
+  .orb { width: 66px; height: 66px; }
 }
 </style>
 </head>
 
 <body>
 
+<div id="startup">
+  <div class="start-atom">⚛</div>
+  <div class="start-text">
+    ОЖИДАНИЕ<span class="dots"><span>.</span><span>.</span><span>.</span></span>
+  </div>
+</div>
+
 <header>
- <div class="atom">⚛</div>
- <div class="brand">
-  OxygenGPT
-  <span>BY BLEN · AI ASSISTANT</span>
- </div>
+  <div class="logo">⚛</div>
+  <div class="brand">
+    OxygenGPT
+    <span>BY BLEN · AI ASSISTANT</span>
+  </div>
 </header>
 
 <main>
- <section class="welcome" id="welcome">
-  <h1>Привет! Я OxygenGPT 🩵</h1>
-  <p>Твой интеллектуальный помощник.</p>
- </section>
+  <section class="welcome" id="welcome">
+    <h1>Привет! Я OxygenGPT 🩵</h1>
+    <p>Чем могу помочь сегодня?</p>
+  </section>
 
- <div id="messages"></div>
+  <div id="messages"></div>
+  <div id="photoPreview"></div>
 
- <div id="preview">
-  <img id="previewImage" alt="Предпросмотр фото">
-  <div>
-   <div class="preview-note">Фото выбрано</div>
-   <div class="preview-note">Отправка на анализ будет подключена через сервер.</div>
-   <button class="remove-photo" id="removePhoto" type="button">Удалить фото</button>
-  </div>
- </div>
-
- <form id="chat">
-  <div class="atom-wrap">
-   <button class="atom-button" id="atomButton" type="button" aria-label="Добавить фото">⚛</button>
-   <div class="attach-menu" id="attachMenu">
-    <button type="button" id="cameraButton">📷 Камера</button>
-    <button type="button" id="galleryButton">🖼 Галерея</button>
-   </div>
+  <div class="photo-menu" id="photoMenu">
+    <button type="button" onclick="openCamera()">📷 Камера</button>
+    <button type="button" onclick="openGallery()">🖼 Галерея</button>
   </div>
 
-  <input id="input" type="text" placeholder="Напиши Oxygen..." autocomplete="off" required>
+  <form id="chat">
+    <button class="atom-button" id="atomButton" type="button"
+      aria-label="Добавить фото" onclick="togglePhotoMenu()">⚛</button>
 
-  <button class="tool-btn" id="micButton" type="button" title="Голосовой ввод">🎙</button>
-  <button id="send" type="submit">➤</button>
- </form>
+    <input id="input" placeholder="Напиши Oxygen..."
+      autocomplete="off" required>
 
- <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
- <input id="galleryInput" type="file" accept="image/*" hidden>
+    <button class="send" type="submit">➤</button>
+  </form>
 
- <div style="text-align:center;margin-top:12px">
-  <button class="tool-btn" id="voiceOpen" type="button">🎧 Голосовой чат</button>
- </div>
+  <input id="cameraInput" type="file" accept="image/*"
+    capture="environment" hidden multiple>
+  <input id="galleryInput" type="file" accept="image/*"
+    hidden multiple>
 </main>
 
-<footer>OxygenGPT by Blen · Version 1.1</footer>
+<div class="assistant">
+  <div class="voice-panel" id="voicePanel">
+    <p>Голосовой ассистент Oxygen</p>
+    <select id="voiceSelect">
+      <option value="male">Мужской голос</option>
+      <option value="female">Женский голос</option>
+    </select>
+    <button type="button" onclick="startListening()">🎙 Начать говорить</button>
+    <button type="button" onclick="stopListening()">Остановить</button>
+    <button type="button" onclick="testVoice()">Прослушать голос</button>
+  </div>
 
-<section class="voice-panel" id="voicePanel">
- <div class="voice-title">Oxygen Voice</div>
- <div class="voice-orb" id="voiceOrb">
-  <div class="eye"></div>
-  <div class="eye"></div>
- </div>
- <div class="voice-status" id="voiceStatus">Голосовой ассистент готов</div>
- <div class="voice-subtitle">Нажми на микрофон и говори с Oxygen</div>
- <div class="voice-controls">
-  <button id="voiceMic" type="button">🎙 Говорить</button>
-  <button class="tool-btn" id="voiceClose" type="button">Закрыть</button>
- </div>
-</section>
+  <button class="orb" id="orb" type="button"
+    aria-label="Голосовой ассистент" onclick="toggleVoicePanel()">
+    <span class="eye"></span>
+    <span class="eye"></span>
+  </button>
+</div>
+
+<footer>OxygenGPT by Blen · AI Assistant</footer>
 
 <script>
-const form=document.getElementById("chat");
-const input=document.getElementById("input");
-const messages=document.getElementById("messages");
-const welcome=document.getElementById("welcome");
-const send=document.getElementById("send");
+const form = document.getElementById("chat");
+const input = document.getElementById("input");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const orb = document.getElementById("orb");
+const voicePanel = document.getElementById("voicePanel");
+const voiceSelect = document.getElementById("voiceSelect");
 
-const atomButton=document.getElementById("atomButton");
-const attachMenu=document.getElementById("attachMenu");
-const cameraInput=document.getElementById("cameraInput");
-const galleryInput=document.getElementById("galleryInput");
-const preview=document.getElementById("preview");
-const previewImage=document.getElementById("previewImage");
+let chatHistory = [];
+let selectedFiles = [];
+let recognition = null;
 
-const voicePanel=document.getElementById("voicePanel");
-const voiceOrb=document.getElementById("voiceOrb");
-const voiceStatus=document.getElementById("voiceStatus");
-
-let selectedImage=null;
-let chatHistory=[];
-let voiceMode=false;
-
-function cleanMarkdown(text){
- return String(text)
-  .replace(/\*\*(.*?)\*\*/gs,"$1")
-  .replace(/__(.*?)__/gs,"$1")
-  .replace(/^\s{0,3}#{1,6}\s+/gm,"")
-  .replace(/~~(.*?)~~/gs,"$1");
+const savedHistory = localStorage.getItem("oxygenHistory");
+if (savedHistory) {
+  try {
+    chatHistory = JSON.parse(savedHistory);
+    chatHistory.forEach(item => addMessage(item.text, item.role));
+    if (chatHistory.length) welcome.style.display = "none";
+  } catch (e) {
+    chatHistory = [];
+  }
 }
 
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="message "+type;
- div.textContent=text;
- messages.appendChild(div);
- div.scrollIntoView({behavior:"smooth",block:"end"});
- return div;
+function saveHistory() {
+  localStorage.setItem("oxygenHistory", JSON.stringify(chatHistory));
 }
 
-function showThinking(){
- const div=document.createElement("div");
- div.className="message bot";
- div.innerHTML='<span class="loading-atom"></span>Oxygen думает<span class="dots"><span>.</span><span>.</span><span>.</span></span>';
- messages.appendChild(div);
- div.scrollIntoView({behavior:"smooth",block:"end"});
- return div;
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  div.scrollIntoView({ behavior: "smooth", block: "end" });
+  return div;
 }
 
-// АТОМ И ВЫБОР ФОТО
+function togglePhotoMenu() {
+  const menu = document.getElementById("photoMenu");
+  const atom = document.getElementById("atomButton");
+  menu.classList.toggle("show");
+  atom.classList.toggle("active");
+}
 
-atomButton.addEventListener("click",()=>{
- attachMenu.classList.toggle("open");
+function openCamera() {
+  document.getElementById("cameraInput").click();
+}
+
+function openGallery() {
+  document.getElementById("galleryInput").click();
+}
+
+function showSelectedFiles(files) {
+  const preview = document.getElementById("photoPreview");
+
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) continue;
+    if (selectedFiles.length >= 4) break;
+
+    selectedFiles.push(file);
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const item = document.createElement("div");
+      item.className = "preview-item";
+
+      const img = document.createElement("img");
+      img.src = e.target.result;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.onclick = function() {
+        const index = [...preview.children].indexOf(item);
+        selectedFiles.splice(index, 1);
+        item.remove();
+      };
+
+      item.appendChild(img);
+      item.appendChild(remove);
+      preview.appendChild(item);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById("photoMenu").classList.remove("show");
+  document.getElementById("atomButton").classList.remove("active");
+}
+
+document.getElementById("cameraInput").addEventListener("change", e => {
+  showSelectedFiles(e.target.files);
+  e.target.value = "";
 });
 
-document.getElementById("cameraButton").addEventListener("click",()=>{
- attachMenu.classList.remove("open");
- cameraInput.click();
+document.getElementById("galleryInput").addEventListener("change", e => {
+  showSelectedFiles(e.target.files);
+  e.target.value = "";
 });
 
-document.getElementById("galleryButton").addEventListener("click",()=>{
- attachMenu.classList.remove("open");
- galleryInput.click();
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  if (selectedFiles.length) {
+    addMessage("Фото выбрано. Анализ изображений подключим на сервере в следующем этапе.", "bot");
+  }
+
+  welcome.style.display = "none";
+  addMessage(message, "user");
+  chatHistory.push({ role: "user", text: message });
+  saveHistory();
+
+  input.value = "";
+
+  const loading = document.createElement("div");
+  loading.className = "message bot loading";
+  loading.innerHTML = '<span class="loading-atom">⚛</span><span>Oxygen думает...</span>';
+  messages.appendChild(loading);
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message,
+        history: chatHistory.slice(0, -1)
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.reply || data.error || "Нет ответа от сервера.";
+
+    loading.textContent = reply;
+
+    if (data.reply) {
+      chatHistory.push({ role: "model", text: reply });
+      saveHistory();
+      if (voicePanel.classList.contains("show")) speak(reply);
+    }
+
+  } catch (error) {
+    loading.textContent = "Не удалось подключиться к серверу.";
+  }
+
+  selectedFiles = [];
+  document.getElementById("photoPreview").innerHTML = "";
 });
 
-function chooseImage(file){
- if(!file)return;
- if(!file.type.startsWith("image/")){
-  alert("Выбери изображение.");
-  return;
- }
- if(file.size>10*1024*1024){
-  alert("Фото слишком большое. Максимум 10 МБ.");
-  return;
- }
- selectedImage=file;
- previewImage.src=URL.createObjectURL(file);
- preview.style.display="flex";
+function toggleVoicePanel() {
+  voicePanel.classList.toggle("show");
 }
 
-cameraInput.addEventListener("change",e=>chooseImage(e.target.files[0]));
-galleryInput.addEventListener("change",e=>chooseImage(e.target.files[0]));
+function getSpeechVoice() {
+  const voices = speechSynthesis.getVoices();
+  const languageVoices = voices.filter(v => v.lang.toLowerCase().startsWith("ru"));
 
-document.getElementById("removePhoto").addEventListener("click",()=>{
- if(previewImage.src.startsWith("blob:"))URL.revokeObjectURL(previewImage.src);
- selectedImage=null;
- previewImage.src="";
- preview.style.display="none";
- cameraInput.value="";
- galleryInput.value="";
-});
+  if (!languageVoices.length) return null;
 
-// ОТПРАВКА СООБЩЕНИЯ
+  const wanted = voiceSelect.value;
+  if (wanted === "female") {
+    return languageVoices.find(v => /female|woman|жен/i.test(v.name))
+      || languageVoices[0];
+  }
 
-async function sendMessage(message){
- if(!message || send.disabled)return;
-
- welcome.style.display="none";
- addMessage(message,"user");
- input.value="";
- send.disabled=true;
-
- const loading=showThinking();
-
- try{
-  const response=await fetch("/api/chat",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    message,
-    history:chatHistory
-   })
-  });
-
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Ошибка сервера");
-
-  const reply=cleanMarkdown(data.reply||data.error||"Нет ответа от сервера.");
-  loading.textContent=reply;
-
-  chatHistory.push(
-   {role:"user",text:message},
-   {role:"model",text:reply}
-  );
-  chatHistory=chatHistory.slice(-20);
-
-  if(voiceMode)speak(reply);
-
- }catch(error){
-  loading.textContent="Не удалось подключиться к серверу. Попробуй ещё раз.";
- }
-
- if(selectedImage){
-  const note=addMessage("Фото пока отображается только в предпросмотре. Для анализа изображения нужно подключить обработку фото на сервере.","bot");
- }
-
- send.disabled=false;
- input.focus();
+  return languageVoices.find(v => /male|man|муж/i.test(v.name))
+    || languageVoices[0];
 }
 
-form.addEventListener("submit",e=>{
- e.preventDefault();
- sendMessage(input.value.trim());
-});
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
 
-// ГОЛОСОВОЙ ВВОД
+  speechSynthesis.cancel();
 
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-let recognition=null;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ru-RU";
+  utterance.rate = 0.95;
+  utterance.pitch = voiceSelect.value === "female" ? 1.12 : 0.85;
 
-function startListening(){
- if(!SpeechRecognition){
-  voiceStatus.textContent="Голосовой ввод не поддерживается этим браузером.";
-  return;
- }
+  const voice = getSpeechVoice();
+  if (voice) utterance.voice = voice;
 
- recognition=new SpeechRecognition();
- recognition.lang="ru-RU";
- recognition.interimResults=false;
- recognition.maxAlternatives=1;
-
- recognition.onstart=()=>{
-  voiceStatus.textContent="Слушаю тебя...";
-  voiceOrb.classList.add("speaking");
- };
-
- recognition.onresult=e=>{
-  const spoken=e.results[0][0].transcript;
-  input.value=spoken;
-  voiceStatus.textContent="Речь распознана";
-  if(voicePanel.classList.contains("open"))sendMessage(spoken);
- };
-
- recognition.onerror=()=>{
-  voiceStatus.textContent="Не удалось распознать речь. Проверь разрешение микрофона.";
- };
-
- recognition.onend=()=>{
-  voiceOrb.classList.remove("speaking");
- };
-
- try{recognition.start();}
- catch(e){voiceStatus.textContent="Микрофон уже используется.";}
+  speechSynthesis.speak(utterance);
 }
 
-document.getElementById("micButton").addEventListener("click",startListening);
-document.getElementById("voiceMic").addEventListener("click",startListening);
-
-// ГОЛОСОВОЙ ОТВЕТ
-
-function speak(text){
- if(!("speechSynthesis" in window))return;
-
- window.speechSynthesis.cancel();
-
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang="ru-RU";
- utterance.rate=0.95;
- utterance.pitch=0.9;
-
- utterance.onstart=()=>voiceOrb.classList.add("speaking");
- utterance.onend=()=>voiceOrb.classList.remove("speaking");
- utterance.onerror=()=>voiceOrb.classList.remove("speaking");
-
- window.speechSynthesis.speak(utterance);
+function testVoice() {
+  speak("Привет! Я Oxygen. Рад тебя слышать.");
 }
 
-// ОКНО ГОЛОСОВОГО ЧАТА
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-document.getElementById("voiceOpen").addEventListener("click",()=>{
- voiceMode=true;
- voicePanel.classList.add("open");
- voiceStatus.textContent="Привет! Я Oxygen. Готов тебя слушать.";
-});
+  if (!SpeechRecognition) {
+    alert("Голосовой ввод не поддерживается этим браузером.");
+    return;
+  }
 
-document.getElementById("voiceClose").addEventListener("click",()=>{
- voiceMode=false;
- voicePanel.classList.remove("open");
- voiceOrb.classList.remove("speaking");
- if("speechSynthesis" in window)window.speechSynthesis.cancel();
- if(recognition)recognition.stop();
+  if (recognition) recognition.stop();
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "ru-RU";
+  recognition.interimResults = false;
+  recognition.continuous = false;
+
+  recognition.onstart = () => orb.classList.add("listening");
+  recognition.onend = () => orb.classList.remove("listening");
+
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    form.requestSubmit();
+  };
+
+  recognition.onerror = () => {
+    orb.classList.remove("listening");
+  };
+
+  recognition.start();
+}
+
+function stopListening() {
+  if (recognition) recognition.stop();
+  speechSynthesis.cancel();
+  orb.classList.remove("listening");
+}
+
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const startup = document.getElementById("startup");
+    startup.style.opacity = "0";
+    setTimeout(() => startup.remove(), 750);
+  }, 1500);
 });
 </script>
 
