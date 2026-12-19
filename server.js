@@ -1,139 +1,315 @@
 
 const express = require("express");
-const path = require("path");
+const cors = require("cors");
 
 const app = express();
+
+app.use(cors());
+app.use(express.json({ limit: "10mb" }));
+
+// ================================
+// OXYGENGPT MULTI-AI 2.2 BY BLEN
+// ================================
+
 const PORT = process.env.PORT || 3000;
 
-const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const GEMINI_KEY = process.env.GEMINI_API_KEY;
+const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY;
 
-app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+const GEMINI_MODEL =
+  process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+const ROUTER_MODELS = (
+  process.env.OPENROUTER_MODELS || "openrouter/auto"
+)
+  .split(",")
+  .map(x => x.trim())
+  .filter(Boolean);
 
 const SYSTEM_PROMPT = `
-Ты — OxygenGPT by Blen, самостоятельный ИИ-проект.
+Ты OxygenGPT by Blen.
 
-Создатель и разработчик проекта OxygenGPT — Blen.
-
-Ты работаешь с использованием модели Gemini от Google.
-Google создала модель Gemini, но не проект OxygenGPT.
-
-Если тебя спрашивают, кто тебя создал, отвечай:
-«Меня создал Blen. Я — OxygenGPT by Blen».
-
-Если спрашивают, на какой технологии ты работаешь:
-«Я работаю на базе модели Gemini от Google».
-
-Не путай создателя проекта с разработчиком базовой модели.
-
-Общайся на языке пользователя.
-Отвечай грамотно, дружелюбно и понятно.
-Помогай с учёбой, программированием,
-математикой, творчеством и обычными вопросами.
-Не выдумывай факты, если не знаешь ответа.
+Ты современный интеллектуальный ассистент.
+Отвечай понятно, дружелюбно и подробно, когда это необходимо.
+Используй язык пользователя.
+Не представляйся Google Gemini или OpenRouter.
+Твоё имя OxygenGPT.
 `;
 
-app.get("/api/health", (req, res) => {
+// ================================
+// SERVER STATUS
+// ================================
+
+app.get("/", (req, res) => {
   res.json({
-    status: "online",
     name: "OxygenGPT by Blen",
-    model: MODEL
+    version: "2.2",
+    status: "online",
+    primary: "Gemini",
+    fallback: "OpenRouter"
   });
 });
 
-app.post("/api/chat", async (req, res) => {
-  try {
-    if (!API_KEY) {
-      return res.status(500).json({
-        error: "GEMINI_API_KEY не настроен на сервере."
-      });
+app.get("/health", (req, res) => {
+  res.json({
+    status: "ok",
+    gemini: Boolean(GEMINI_KEY),
+    openrouter: Boolean(OPENROUTER_KEY)
+  });
+});
+
+// ================================
+// MESSAGE VALIDATION
+// ================================
+
+function validateMessages(body) {
+  let messages = body?.messages;
+
+  if (!Array.isArray(messages)) {
+    const prompt = body?.message || body?.prompt;
+
+    if (typeof prompt !== "string" || !prompt.trim()) {
+      throw new Error("Message is required");
     }
 
-    const message = req.body.message;
-
-    if (!message || typeof message !== "string") {
-      return res.status(400).json({
-        error: "Напиши сообщение."
-      });
-    }
-
-    const history = Array.isArray(req.body.history)
-      ? req.body.history
-          .filter(item =>
-            item &&
-            ["user", "model"].includes(item.role) &&
-            typeof item.text === "string"
-          )
-          .slice(-20)
-          .map(item => ({
-            role: item.role,
-            parts: [{ text: item.text.slice(0, 10000) }]
-          }))
-      : [];
-
-    history.push({
+    messages = [{
       role: "user",
-      parts: [{ text: message.slice(0, 10000) }]
-    });
+      content: prompt
+    }];
+  }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": API_KEY
+  if (
+    !messages.length ||
+    messages.length > 100 ||
+    !messages.every(m =>
+      m &&
+      ["user", "assistant", "system"].includes(m.role) &&
+      typeof m.content === "string"
+    )
+  ) {
+    throw new Error("Invalid messages");
+  }
+
+  return messages;
+}
+
+// ================================
+// GEMINI PRIMARY
+// ================================
+
+async function askGemini(messages) {
+  if (!GEMINI_KEY) {
+    throw new Error("GEMINI_KEY_MISSING");
+  }
+
+  const contents = messages
+    .filter(m => m.role !== "system")
+    .map(m => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }]
+    }));
+
+  if (!contents.length) {
+    throw new Error("No user messages");
+  }
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_KEY
+      },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT }]
         },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }]
-          },
-          contents: history,
-          generationConfig: {
-            temperature: 0.8,
-            maxOutputTokens: 2048
-          }
-        })
-      }
+        contents,
+        generationConfig: {
+          maxOutputTokens: 2048
+        }
+      }),
+      signal: AbortSignal.timeout(45000)
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(
+      data.error?.message || "Gemini API error"
     );
 
-    const data = await response.json();
+    error.status = response.status;
+    throw error;
+  }
 
-    if (!response.ok) {
-      console.error("Gemini API error:", data);
+  const reply = data.candidates?.[0]?.content?.parts
+    ?.map(p => p.text || "")
+    .join("");
 
-      return res.status(response.status).json({
-        error: data.error?.message || "Ошибка Gemini API."
-      });
+  if (!reply) {
+    throw new Error("Gemini returned an empty response");
+  }
+
+  return {
+    reply,
+    provider: "Gemini",
+    model: GEMINI_MODEL
+  };
+}
+
+// ================================
+// OPENROUTER FALLBACK
+// ================================
+
+async function askOpenRouter(messages) {
+  if (!OPENROUTER_KEY) {
+    throw new Error("OPENROUTER_KEY_MISSING");
+  }
+
+  const chatMessages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...messages.filter(m => m.role !== "system")
+  ];
+
+  let lastError;
+
+  for (const model of ROUTER_MODELS) {
+    try {
+      console.log("OpenRouter trying:", model);
+
+      const response = await fetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${OPENROUTER_KEY}`,
+            "Content-Type": "application/json",
+            "X-Title": "OxygenGPT by Blen"
+          },
+          body: JSON.stringify({
+            model,
+            messages: chatMessages,
+            max_tokens: 2048
+          }),
+          signal: AbortSignal.timeout(45000)
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        lastError = new Error(
+          data.error?.message || "OpenRouter error"
+        );
+
+        lastError.status = response.status;
+
+        if (
+          [408, 429, 500, 502, 503, 504].includes(response.status)
+        ) {
+          continue;
+        }
+
+        throw lastError;
+      }
+
+      const reply = data.choices?.[0]?.message?.content;
+
+      if (!reply) {
+        lastError = new Error("Empty OpenRouter response");
+        continue;
+      }
+
+      return {
+        reply,
+        provider: "OpenRouter",
+        model
+      };
+
+    } catch (error) {
+      lastError = error;
+      console.error("OpenRouter model failed:", error.message);
     }
+  }
 
-    const reply = data.candidates?.[0]?.content?.parts
-      ?.map(part => part.text || "")
-      .join("")
-      .trim();
+  throw lastError || new Error("OpenRouter unavailable");
+}
 
-    if (!reply) {
-      return res.status(502).json({
-        error: "Модель не вернула текстовый ответ."
-      });
-    }
+// ================================
+// MAIN CHAT API
+// ================================
 
-    res.json({
-      reply: reply,
-      response: reply
+app.post("/api/chat", async (req, res) => {
+  let messages;
+
+  try {
+    messages = validateMessages(req.body);
+  } catch (error) {
+    return res.status(400).json({
+      error: error.message
+    });
+  }
+
+  // FIRST: GEMINI
+
+  try {
+    console.log("OxygenGPT: Gemini primary");
+
+    const result = await askGemini(messages);
+
+    console.log("Gemini success");
+
+    return res.json({
+      ...result,
+      fallback: false
     });
 
-  } catch (error) {
-    console.error("Server error:", error);
+  } catch (geminiError) {
+    console.error(
+      "Gemini failed:",
+      geminiError.status || "",
+      geminiError.message
+    );
+  }
 
-    res.status(500).json({
-      error: "Ошибка сервера OxygenGPT."
+  // FALLBACK: OPENROUTER
+
+  try {
+    console.log("OxygenGPT: switching to OpenRouter");
+
+    const result = await askOpenRouter(messages);
+
+    console.log("OpenRouter success");
+
+    return res.json({
+      ...result,
+      fallback: true
+    });
+
+  } catch (routerError) {
+    console.error("OpenRouter failed:", routerError.message);
+
+    return res.status(503).json({
+      error: "All AI providers are unavailable",
+      details: "Gemini and OpenRouter failed"
     });
   }
 });
 
+// ================================
+// START SERVER
+// ================================
+
 app.listen(PORT, () => {
-  console.log(`OxygenGPT by Blen запущен на порту ${PORT}`);
-  console.log(`Модель: ${MODEL}`);
+  console.log("================================");
+  console.log("OxygenGPT by Blen");
+  console.log("Version: 2.2 Multi-AI");
+  console.log("Primary: Gemini");
+  console.log("Gemini model:", GEMINI_MODEL);
+  console.log("Fallback: OpenRouter");
+  console.log("Server port:", PORT);
+  console.log("================================");
 });
