@@ -4,691 +4,608 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080d14">
+<meta name="theme-color" content="#05080d">
 <title>OxygenGPT by Blen</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-  font-variant-numeric: lining-nums;
+:root {
+  --bg:#05080d;
+  --panel:#0b111b;
+  --blue:#16baff;
+  --cyan:#63dcff;
+  --text:#f4f8ff;
+  --muted:#8291a5;
 }
-
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  min-height: 100vh;
-  background: #080d14;
-  color: #eafaff;
-  display: flex;
-  flex-direction: column;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif;
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"lnum","tnum";
+  min-height:100dvh;
 }
-
-button, input, select {
-  font: inherit;
+button,input { font:inherit; }
+button { cursor:pointer; }
+.app {
+  width:100%;
+  max-width:900px;
+  height:100dvh;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  overflow:hidden;
 }
-
 header {
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  border-bottom: 1px solid #123044;
-  background: #080d14;
+  height:66px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 17px;
+  border-bottom:1px solid #172536;
+  background:#080d15;
 }
-
+.brand { display:flex; align-items:center; gap:11px; }
 .logo {
-  width: 46px;
-  height: 46px;
-  border: 2px solid #00cfff;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #00d9ff;
-  font-size: 29px;
-  box-shadow: 0 0 18px #00bfff66;
-  animation: logoGlow 3s infinite alternate;
+  width:39px;height:39px;
+  filter:drop-shadow(0 0 9px #12baff);
+  animation:logoGlow 3s infinite alternate;
 }
-
-@keyframes logoGlow {
-  from { box-shadow: 0 0 8px #00bfff44; }
-  to { box-shadow: 0 0 23px #00bfff99; }
+.brand-name { font-size:17px;font-weight:700;letter-spacing:.3px; }
+.brand-sub { color:var(--muted);font-size:11px;margin-top:2px; }
+.header-btn {
+  border:1px solid #20364a;
+  background:#101b29;color:#dff7ff;
+  border-radius:11px;padding:9px 12px;
 }
-
-.brand {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: .2px;
-}
-
-.brand span {
-  display: block;
-  color: #00cfff;
-  font-size: 11px;
-  letter-spacing: 2px;
-  margin-top: 3px;
-}
-
-main {
-  width: 100%;
-  max-width: 850px;
-  margin: auto;
-  padding: 22px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.welcome {
-  text-align: center;
-  margin: auto 0;
-}
-
-.welcome h1 {
-  font-size: 30px;
-  font-weight: 600;
-}
-
-.welcome p {
-  color: #8da9b8;
-}
-
 #messages {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  padding: 15px 0;
+  flex:1;
+  overflow-y:auto;
+  padding:22px 16px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:17px;
 }
-
+.welcome {
+  margin:auto;
+  text-align:center;
+  padding:25px 10px;
+  animation:appear .7s ease both;
+}
+.welcome h1 { font-size:27px;margin:13px 0 7px; }
+.welcome p { color:var(--muted);font-size:14px; }
 .message {
-  padding: 13px 16px;
-  border-radius: 15px;
-  max-width: 88%;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  max-width:88%;
+  padding:13px 15px;
+  border-radius:17px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  animation:appear .25s ease both;
 }
-
 .user {
-  align-self: flex-end;
-  background: #063b55;
+  align-self:flex-end;
+  background:#10314a;
+  border:1px solid #1a6388;
+  border-bottom-right-radius:5px;
 }
-
 .bot {
-  align-self: flex-start;
-  background: #111f2b;
-  border: 1px solid #174258;
+  align-self:flex-start;
+  background:#101722;
+  border:1px solid #1d2c3e;
+  border-bottom-left-radius:5px;
 }
-
-.loading {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+.bot-name {
+  color:var(--cyan);
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:5px;
 }
-
-.loading-atom {
-  color: #fff2a8;
-  font-size: 23px;
-  display: inline-block;
-  animation: spin 2s linear infinite;
-  text-shadow: 0 0 9px #ffe98b;
+.typing {
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:9px;
 }
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-form {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px;
-  border: 1px solid #174258;
-  border-radius: 18px;
-  background: #0c1721;
-}
-
-#input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  outline: 0;
-  color: white;
-  font-size: 16px;
-  padding: 9px 4px;
-}
-
-.send {
-  background: #00bde8;
-  color: #00131c;
-  border: 0;
-  border-radius: 12px;
-  padding: 11px 17px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.atom-button {
-  width: 43px;
-  height: 43px;
-  flex: 0 0 43px;
-  border: 1px solid #00cfff;
-  border-radius: 50%;
-  color: #00d9ff;
-  background: #071c29;
-  font-size: 25px;
-  cursor: pointer;
-  transition: .35s;
-}
-
-.atom-button.active {
-  transform: translateY(-9px) rotate(180deg) scale(1.13);
-  box-shadow: 0 0 20px #00cfff88;
-}
-
-.photo-menu {
-  display: none;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px;
-  margin-bottom: 8px;
-}
-
-.photo-menu.show {
-  display: flex;
-  animation: menuIn .25s ease;
-}
-
-@keyframes menuIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.photo-menu button {
-  border: 1px solid #00bde8;
-  color: #dffaff;
-  background: #102534;
-  padding: 10px 17px;
-  border-radius: 12px;
-  cursor: pointer;
-}
-
-#photoPreview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 0;
-}
-
-.preview-item {
-  position: relative;
-}
-
-.preview-item img {
-  width: 70px;
-  height: 70px;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid #00bde8;
-}
-
-.preview-item button {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  border: 0;
-  border-radius: 50%;
-  background: #e54848;
-  color: white;
-  width: 22px;
-  height: 22px;
-}
-
-footer {
-  text-align: center;
-  color: #567080;
-  padding: 14px;
-  font-size: 12px;
-}
-
-/* Голосовой ассистент */
-
-.assistant {
-  position: fixed;
-  right: 17px;
-  top: 45%;
-  z-index: 10;
-}
-
-.orb {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  border: 2px solid #00cfff;
-  background: radial-gradient(circle at 35% 30%, #26343d, #020609 70%);
-  box-shadow: 0 0 15px #00cfff88, inset 0 0 14px #00cfff22;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  cursor: pointer;
-  transition: .25s;
-}
-
-.orb.listening {
-  box-shadow: 0 0 28px #00e5ff, 0 0 55px #008cff77;
-  animation: pulse 1.2s infinite alternate;
-}
-
-@keyframes pulse {
-  to { transform: scale(1.07); }
-}
-
-.eye {
-  width: 13px;
-  height: 19px;
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 8px #fff;
-  animation: blink 5s infinite;
-}
-
-.eye:nth-child(2) {
-  animation-delay: .15s;
-}
-
-@keyframes blink {
-  0%, 45%, 49%, 100% { transform: scaleY(1); }
-  47% { transform: scaleY(.08); }
-}
-
-.voice-panel {
-  display: none;
-  position: absolute;
-  right: 0;
-  bottom: 90px;
-  width: 230px;
-  padding: 14px;
-  background: #101f2b;
-  border: 1px solid #00bde8;
-  border-radius: 15px;
-  box-shadow: 0 0 20px #00bde833;
-}
-
-.voice-panel.show {
-  display: block;
-}
-
-.voice-panel p {
-  margin: 0 0 10px;
-  font-size: 14px;
-}
-
-.voice-panel select,
-.voice-panel button {
-  width: 100%;
-  padding: 9px;
-  margin-top: 8px;
-  border-radius: 9px;
-  border: 1px solid #24536a;
-  background: #08141d;
-  color: white;
-}
-
-.voice-panel button {
-  background: #007fa5;
-  cursor: pointer;
-}
-
-#startup {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: #050a10;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  transition: opacity .7s;
-}
-
-.start-atom {
-  font-size: 75px;
-  color: #fff0a0;
-  text-shadow: 0 0 18px #ffe98b;
-  animation: spin 2.5s linear infinite;
-}
-
-.start-text {
-  margin-top: 22px;
-  letter-spacing: 3px;
-  color: #d8e7ef;
-}
-
 .dots span {
-  animation: dot 1.2s infinite;
-  opacity: .2;
+  display:inline-block;
+  animation:dot 1s infinite;
+}
+.dots span:nth-child(2) { animation-delay:.15s; }
+.dots span:nth-child(3) { animation-delay:.3s; }
+
+.composer-wrap {
+  flex-shrink:0;
+  padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#080d15 15%);
+}
+.composer {
+  min-height:62px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  border:1px solid #1c3b52;
+  background:#0c1420;
+  border-radius:20px;
+  padding:8px 10px;
+  box-shadow:0 0 18px #087eb51a;
+}
+#messageInput {
+  flex:1;min-width:0;
+  border:0;outline:0;
+  color:white;background:transparent;
+  font-size:16px;
+}
+#messageInput::placeholder { color:#718196; }
+.send {
+  width:42px;height:42px;
+  border:0;border-radius:14px;
+  background:linear-gradient(135deg,#078dcc,#27c7ff);
+  color:#00131d;font-size:20px;font-weight:800;
+}
+.send:active { transform:scale(.92); }
+
+/* Голосовой кругляшок */
+.orb {
+  width:43px;height:43px;flex-shrink:0;
+  border-radius:50%;
+  border:1px solid #65dfff;
+  background:radial-gradient(circle at 50% 40%,#172a39,#02060a 72%);
+  box-shadow:0 0 10px #13baff,0 0 22px #13baff55,inset 0 0 10px #168fc755;
+  display:flex;align-items:center;justify-content:center;
+  gap:6px;position:relative;
+  animation:orbGlow 2s infinite alternate;
+}
+.eye {
+  width:7px;height:11px;
+  background:#fff;border-radius:50%;
+  box-shadow:0 0 7px white;
+  animation:blink 4s infinite;
+}
+.eye:nth-child(2) { animation-delay:.1s; }
+.orb.active { animation:listen 1s infinite; }
+.orb.speaking .eye { height:7px; transform:scaleY(1.5); }
+@keyframes blink {
+  0%,44%,48%,100% { transform:scaleY(1); }
+  46% { transform:scaleY(.08); }
+}
+@keyframes orbGlow {
+  from { box-shadow:0 0 7px #13baff,0 0 14px #13baff44; }
+  to { box-shadow:0 0 13px #13baff,0 0 27px #13baff99; }
+}
+@keyframes listen {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.08); }
 }
 
-.dots span:nth-child(2) { animation-delay: .2s; }
-.dots span:nth-child(3) { animation-delay: .4s; }
-
+/* Атом загрузки: три отдельные орбиты */
+.atom {
+  width:100px;height:100px;
+  position:relative;
+  margin:0 auto;
+  filter:drop-shadow(0 0 9px #ffd95b);
+}
+.atom .nucleus {
+  position:absolute;
+  width:13px;height:13px;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:#fff8c9;
+  box-shadow:0 0 8px #fff,0 0 19px #ffc928;
+}
+.orbit {
+  position:absolute;
+  left:50%;top:50%;
+  width:88px;height:35px;
+  border:2px solid #ffe17a;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 8px #ffc83d,inset 0 0 5px #ffc83d55;
+}
+.orbit.one { animation:orbitOne 2.2s linear infinite; }
+.orbit.two {
+  border-color:#fff3c2;
+  animation:orbitTwo 2.2s linear infinite;
+}
+.orbit.three {
+  border-color:#ffbf36;
+  animation:orbitThree 2.2s linear infinite;
+}
+@keyframes orbitOne {
+  from { transform:translate(-50%,-50%) rotate(0deg); }
+  to { transform:translate(-50%,-50%) rotate(360deg); }
+}
+@keyframes orbitTwo {
+  from { transform:translate(-50%,-50%) rotate(60deg); }
+  to { transform:translate(-50%,-50%) rotate(420deg); }
+}
+@keyframes orbitThree {
+  from { transform:translate(-50%,-50%) rotate(120deg); }
+  to { transform:translate(-50%,-50%) rotate(480deg); }
+}
+@keyframes logoGlow {
+  from { opacity:.8; }
+  to { opacity:1;filter:drop-shadow(0 0 14px #12baff); }
+}
+@keyframes appear {
+  from { opacity:0;transform:translateY(9px); }
+  to { opacity:1;transform:translateY(0); }
+}
 @keyframes dot {
-  0%, 80%, 100% { opacity: .2; }
-  40% { opacity: 1; }
+  0%,80%,100% { opacity:.25;transform:translateY(0); }
+  40% { opacity:1;transform:translateY(-4px); }
 }
 
-@media(max-width:500px) {
-  main { padding: 14px; }
-  .assistant { right: 12px; top: auto; bottom: 105px; }
-  .orb { width: 66px; height: 66px; }
+.overlay {
+  position:absolute;inset:0;
+  background:#000a;
+  display:none;align-items:center;justify-content:center;
+  padding:18px;z-index:5;
+}
+.overlay.show { display:flex; }
+.modal {
+  width:100%;max-width:380px;
+  background:#0d1723;border:1px solid #24506b;
+  border-radius:20px;padding:20px;
+  box-shadow:0 0 30px #008ac633;
+}
+.modal h2 { margin:0 0 14px;font-size:20px; }
+.modal p { color:var(--muted);font-size:13px; }
+.modal button,.modal select {
+  width:100%;padding:12px;margin-top:9px;
+  border-radius:12px;border:1px solid #24465e;
+  background:#142436;color:white;
+}
+.modal .close { background:#08111b; }
+.preview {
+  display:flex;gap:8px;flex-wrap:wrap;
+  padding:8px 0;
+}
+.preview img {
+  width:65px;height:65px;object-fit:cover;
+  border-radius:10px;border:1px solid #24506b;
+}
+.small { color:var(--muted);font-size:11px;text-align:center;margin-top:8px; }
+#historyPanel {
+  position:absolute;inset:0;z-index:4;
+  background:#070c13;display:none;padding:18px;
+  overflow:auto;
+}
+#historyPanel.show { display:block; }
+.history-item {
+  display:flex;justify-content:space-between;gap:8px;
+  background:#101a27;border:1px solid #20364a;
+  border-radius:12px;padding:12px;margin:9px 0;
+}
+.history-item button {
+  background:#142638;color:white;border:0;border-radius:8px;padding:7px;
 }
 </style>
 </head>
 
 <body>
-
-<div id="startup">
-  <div class="start-atom">⚛</div>
-  <div class="start-text">
-    ОЖИДАНИЕ<span class="dots"><span>.</span><span>.</span><span>.</span></span>
-  </div>
-</div>
-
+<div class="app">
 <header>
-  <div class="logo">⚛</div>
   <div class="brand">
-    OxygenGPT
-    <span>BY BLEN · AI ASSISTANT</span>
+    <svg class="logo" viewBox="0 0 100 100" aria-label="Oxygen atom">
+      <g fill="none" stroke="#43cfff" stroke-width="3">
+        <ellipse cx="50" cy="50" rx="39" ry="15"/>
+        <ellipse cx="50" cy="50" rx="39" ry="15" transform="rotate(60 50 50)"/>
+        <ellipse cx="50" cy="50" rx="39" ry="15" transform="rotate(120 50 50)"/>
+      </g>
+      <circle cx="50" cy="50" r="5" fill="#fff"/>
+    </svg>
+    <div>
+      <div class="brand-name">OxygenGPT</div>
+      <div class="brand-sub">by Blen · AI assistant</div>
+    </div>
   </div>
+  <button class="header-btn" onclick="openHistory()">☰ Чаты</button>
 </header>
 
-<main>
-  <section class="welcome" id="welcome">
-    <h1>Привет! Я OxygenGPT 🩵</h1>
-    <p>Чем могу помочь сегодня?</p>
-  </section>
-
-  <div id="messages"></div>
-  <div id="photoPreview"></div>
-
-  <div class="photo-menu" id="photoMenu">
-    <button type="button" onclick="openCamera()">📷 Камера</button>
-    <button type="button" onclick="openGallery()">🖼 Галерея</button>
+<main id="messages">
+  <div class="welcome" id="welcome">
+    <div class="atom">
+      <div class="orbit one"></div>
+      <div class="orbit two"></div>
+      <div class="orbit three"></div>
+      <div class="nucleus"></div>
+    </div>
+    <h1>Привет, я Oxygen.</h1>
+    <p>Твой интеллектуальный помощник.</p>
   </div>
-
-  <form id="chat">
-    <button class="atom-button" id="atomButton" type="button"
-      aria-label="Добавить фото" onclick="togglePhotoMenu()">⚛</button>
-
-    <input id="input" placeholder="Напиши Oxygen..."
-      autocomplete="off" required>
-
-    <button class="send" type="submit">➤</button>
-  </form>
-
-  <input id="cameraInput" type="file" accept="image/*"
-    capture="environment" hidden multiple>
-  <input id="galleryInput" type="file" accept="image/*"
-    hidden multiple>
 </main>
 
-<div class="assistant">
-  <div class="voice-panel" id="voicePanel">
-    <p>Голосовой ассистент Oxygen</p>
-    <select id="voiceSelect">
-      <option value="male">Мужской голос</option>
-      <option value="female">Женский голос</option>
-    </select>
-    <button type="button" onclick="startListening()">🎙 Начать говорить</button>
-    <button type="button" onclick="stopListening()">Остановить</button>
-    <button type="button" onclick="testVoice()">Прослушать голос</button>
+<div class="composer-wrap">
+  <div class="composer">
+    <button class="orb" id="voiceOrb" onclick="openVoice()" aria-label="Голосовой режим">
+      <span class="eye"></span><span class="eye"></span>
+    </button>
+    <button class="header-btn" onclick="openPhotos()" aria-label="Добавить фото">⚛</button>
+    <input id="messageInput" placeholder="Напиши Oxygen..." autocomplete="off">
+    <button class="send" onclick="sendMessage()">↑</button>
   </div>
-
-  <button class="orb" id="orb" type="button"
-    aria-label="Голосовой ассистент" onclick="toggleVoicePanel()">
-    <span class="eye"></span>
-    <span class="eye"></span>
-  </button>
+  <div class="small">OxygenGPT by Blen</div>
 </div>
 
-<footer>OxygenGPT by Blen · AI Assistant</footer>
+<div class="overlay" id="voiceOverlay">
+  <div class="modal">
+    <h2>Голосовой Oxygen</h2>
+    <p>Выбери голос для общения.</p>
+    <select id="voiceChoice">
+      <option value="male">Мужской — спокойный и уверенный</option>
+      <option value="female">Женский — мягкий и дружелюбный</option>
+    </select>
+    <button onclick="startListening()">🎙 Начать разговор</button>
+    <button onclick="stopListening()">Остановить микрофон</button>
+    <button class="close" onclick="closeVoice()">Закрыть</button>
+    <p id="voiceStatus">Голосовой режим использует возможности браузера.</p>
+  </div>
+</div>
+
+<div class="overlay" id="photoOverlay">
+  <div class="modal">
+    <h2>Добавить фото ⚛</h2>
+    <button onclick="document.getElementById('cameraInput').click()">📷 Камера</button>
+    <button onclick="document.getElementById('galleryInput').click()">🖼 Галерея</button>
+    <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+    <input id="galleryInput" type="file" accept="image/*" multiple hidden>
+    <div class="preview" id="preview"></div>
+    <p>Фото пока отображаются в чате только как предпросмотр.</p>
+    <button class="close" onclick="closePhotos()">Готово</button>
+  </div>
+</div>
+
+<div id="historyPanel">
+  <button class="header-btn" onclick="closeHistory()">← Назад</button>
+  <h2>История чатов</h2>
+  <button class="header-btn" onclick="newChat()">＋ Новый чат</button>
+  <div id="historyList"></div>
+</div>
+</div>
 
 <script>
-const form = document.getElementById("chat");
-const input = document.getElementById("input");
 const messages = document.getElementById("messages");
-const welcome = document.getElementById("welcome");
-const orb = document.getElementById("orb");
-const voicePanel = document.getElementById("voicePanel");
-const voiceSelect = document.getElementById("voiceSelect");
-
-let chatHistory = [];
-let selectedFiles = [];
+const input = document.getElementById("messageInput");
+const STORAGE_KEY = "oxygengpt_chats_v1";
+let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+let currentChat = null;
+let selectedPhotos = [];
 let recognition = null;
 
-const savedHistory = localStorage.getItem("oxygenHistory");
-if (savedHistory) {
-  try {
-    chatHistory = JSON.parse(savedHistory);
-    chatHistory.forEach(item => addMessage(item.text, item.role));
-    if (chatHistory.length) welcome.style.display = "none";
-  } catch (e) {
-    chatHistory = [];
+function saveChats() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+}
+function makeChat() {
+  const chat = {
+    id: Date.now().toString(),
+    title: "Новый чат",
+    messages: []
+  };
+  chats.unshift(chat);
+  currentChat = chat;
+  saveChats();
+}
+if (!chats.length) makeChat();
+else currentChat = chats[0];
+
+function addMessage(text, who) {
+  document.getElementById("welcome")?.remove();
+  const el = document.createElement("div");
+  el.className = "message " + who;
+  if (who === "bot") {
+    const name = document.createElement("div");
+    name.className = "bot-name";
+    name.textContent = "OXYGENGPT";
+    el.appendChild(name);
   }
+  const content = document.createElement("div");
+  content.textContent = text;
+  el.appendChild(content);
+  messages.appendChild(el);
+  messages.scrollTop = messages.scrollHeight;
+  return el;
 }
 
-function saveHistory() {
-  localStorage.setItem("oxygenHistory", JSON.stringify(chatHistory));
-}
-
-function addMessage(text, type) {
-  const div = document.createElement("div");
-  div.className = "message " + type;
-  div.textContent = text;
-  messages.appendChild(div);
-  div.scrollIntoView({ behavior: "smooth", block: "end" });
-  return div;
-}
-
-function togglePhotoMenu() {
-  const menu = document.getElementById("photoMenu");
-  const atom = document.getElementById("atomButton");
-  menu.classList.toggle("show");
-  atom.classList.toggle("active");
-}
-
-function openCamera() {
-  document.getElementById("cameraInput").click();
-}
-
-function openGallery() {
-  document.getElementById("galleryInput").click();
-}
-
-function showSelectedFiles(files) {
-  const preview = document.getElementById("photoPreview");
-
-  for (const file of files) {
-    if (!file.type.startsWith("image/")) continue;
-    if (selectedFiles.length >= 4) break;
-
-    selectedFiles.push(file);
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const item = document.createElement("div");
-      item.className = "preview-item";
-
-      const img = document.createElement("img");
-      img.src = e.target.result;
-
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.textContent = "×";
-      remove.onclick = function() {
-        const index = [...preview.children].indexOf(item);
-        selectedFiles.splice(index, 1);
-        item.remove();
-      };
-
-      item.appendChild(img);
-      item.appendChild(remove);
-      preview.appendChild(item);
-    };
-    reader.readAsDataURL(file);
+function renderChat() {
+  messages.innerHTML = "";
+  if (!currentChat || !currentChat.messages.length) {
+    messages.innerHTML = `
+      <div class="welcome" id="welcome">
+        <div class="atom">
+          <div class="orbit one"></div>
+          <div class="orbit two"></div>
+          <div class="orbit three"></div>
+          <div class="nucleus"></div>
+        </div>
+        <h1>Привет, я Oxygen.</h1>
+        <p>Твой интеллектуальный помощник.</p>
+      </div>`;
+    return;
   }
-
-  document.getElementById("photoMenu").classList.remove("show");
-  document.getElementById("atomButton").classList.remove("active");
+  currentChat.messages.forEach(m => addMessage(m.text,m.role));
 }
 
-document.getElementById("cameraInput").addEventListener("change", e => {
-  showSelectedFiles(e.target.files);
-  e.target.value = "";
-});
-
-document.getElementById("galleryInput").addEventListener("change", e => {
-  showSelectedFiles(e.target.files);
-  e.target.value = "";
-});
-
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const message = input.value.trim();
-  if (!message) return;
-
-  if (selectedFiles.length) {
-    addMessage("Фото выбрано. Анализ изображений подключим на сервере в следующем этапе.", "bot");
-  }
-
-  welcome.style.display = "none";
-  addMessage(message, "user");
-  chatHistory.push({ role: "user", text: message });
-  saveHistory();
-
+async function sendMessage(textFromVoice) {
+  const text = (textFromVoice || input.value).trim();
+  if (!text) return;
   input.value = "";
+  addMessage(text,"user");
+  currentChat.messages.push({role:"user",text});
+  if (currentChat.title === "Новый чат") {
+    currentChat.title = text.slice(0,35);
+  }
+  saveChats();
 
-  const loading = document.createElement("div");
-  loading.className = "message bot loading";
-  loading.innerHTML = '<span class="loading-atom">⚛</span><span>Oxygen думает...</span>';
-  messages.appendChild(loading);
+  const typing = document.createElement("div");
+  typing.className = "message bot typing";
+  typing.innerHTML = 'Oxygen думает <span class="dots"><span>.</span><span>.</span><span>.</span></span>';
+  messages.appendChild(typing);
+  messages.scrollTop = messages.scrollHeight;
 
   try {
     const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message,
-        history: chatHistory.slice(0, -1)
-      })
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:text})
     });
-
     const data = await response.json();
-    const reply = data.reply || data.error || "Нет ответа от сервера.";
+    typing.remove();
 
-    loading.textContent = reply;
-
-    if (data.reply) {
-      chatHistory.push({ role: "model", text: reply });
-      saveHistory();
-      if (voicePanel.classList.contains("show")) speak(reply);
-    }
-
+    if (!response.ok) throw new Error(data.error || "Ошибка сервера");
+    const reply = data.reply || data.response || data.text || "Сервер не вернул текст ответа.";
+    addMessage(reply,"bot");
+    currentChat.messages.push({role:"bot",text:reply});
+    saveChats();
   } catch (error) {
-    loading.textContent = "Не удалось подключиться к серверу.";
+    typing.remove();
+    const errorText = "Не удалось получить ответ. Проверь подключение и сервер OxygenGPT.";
+    addMessage(errorText,"bot");
   }
-
-  selectedFiles = [];
-  document.getElementById("photoPreview").innerHTML = "";
-});
-
-function toggleVoicePanel() {
-  voicePanel.classList.toggle("show");
 }
 
-function getSpeechVoice() {
-  const voices = speechSynthesis.getVoices();
-  const languageVoices = voices.filter(v => v.lang.toLowerCase().startsWith("ru"));
+input.addEventListener("keydown",e=>{
+  if(e.key==="Enter") sendMessage();
+});
 
-  if (!languageVoices.length) return null;
-
-  const wanted = voiceSelect.value;
-  if (wanted === "female") {
-    return languageVoices.find(v => /female|woman|жен/i.test(v.name))
-      || languageVoices[0];
+function openVoice() {
+  document.getElementById("voiceOverlay").classList.add("show");
+}
+function closeVoice() {
+  stopListening();
+  document.getElementById("voiceOverlay").classList.remove("show");
+}
+function startListening() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    document.getElementById("voiceStatus").textContent =
+      "Распознавание речи не поддерживается этим браузером.";
+    return;
   }
-
-  return languageVoices.find(v => /male|man|муж/i.test(v.name))
-    || languageVoices[0];
+  recognition = new SpeechRecognition();
+  recognition.lang = "ru-RU";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    document.getElementById("voiceOrb").classList.add("active");
+    document.getElementById("voiceStatus").textContent = "Oxygen слушает...";
+  };
+  recognition.onresult = event => {
+    const spoken = event.results[0][0].transcript;
+    document.getElementById("voiceStatus").textContent = "Ты сказал: " + spoken;
+    sendMessage(spoken);
+  };
+  recognition.onerror = () => {
+    document.getElementById("voiceStatus").textContent = "Не удалось распознать речь.";
+  };
+  recognition.onend = () => {
+    document.getElementById("voiceOrb").classList.remove("active");
+  };
+  recognition.start();
+}
+function stopListening() {
+  if (recognition) recognition.stop();
+  document.getElementById("voiceOrb").classList.remove("active");
 }
 
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
-
   speechSynthesis.cancel();
-
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "ru-RU";
-  utterance.rate = 0.95;
-  utterance.pitch = voiceSelect.value === "female" ? 1.12 : 0.85;
-
-  const voice = getSpeechVoice();
-  if (voice) utterance.voice = voice;
-
+  const choice = document.getElementById("voiceChoice").value;
+  const voices = speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith("ru"));
+  if (voices.length) {
+    utterance.voice = choice === "female"
+      ? voices.find(v=>/female|жен|milena|alena/i.test(v.name)) || voices[0]
+      : voices.find(v=>/male|муж|dmitry/i.test(v.name)) || voices[0];
+  }
+  utterance.onstart = () => document.getElementById("voiceOrb").classList.add("speaking");
+  utterance.onend = () => document.getElementById("voiceOrb").classList.remove("speaking");
   speechSynthesis.speak(utterance);
 }
 
-function testVoice() {
-  speak("Привет! Я Oxygen. Рад тебя слышать.");
+function openPhotos() {
+  document.getElementById("photoOverlay").classList.add("show");
 }
-
-function startListening() {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    alert("Голосовой ввод не поддерживается этим браузером.");
-    return;
-  }
-
-  if (recognition) recognition.stop();
-
-  recognition = new SpeechRecognition();
-  recognition.lang = "ru-RU";
-  recognition.interimResults = false;
-  recognition.continuous = false;
-
-  recognition.onstart = () => orb.classList.add("listening");
-  recognition.onend = () => orb.classList.remove("listening");
-
-  recognition.onresult = event => {
-    input.value = event.results[0][0].transcript;
-    form.requestSubmit();
-  };
-
-  recognition.onerror = () => {
-    orb.classList.remove("listening");
-  };
-
-  recognition.start();
+function closePhotos() {
+  document.getElementById("photoOverlay").classList.remove("show");
 }
-
-function stopListening() {
-  if (recognition) recognition.stop();
-  speechSynthesis.cancel();
-  orb.classList.remove("listening");
+function addFiles(files) {
+  [...files].forEach(file=>{
+    if (!file.type.startsWith("image/")) return;
+    if (selectedPhotos.length >= 4) return;
+    selectedPhotos.push(URL.createObjectURL(file));
+  });
+  renderPreviews();
 }
+function renderPreviews() {
+  const preview = document.getElementById("preview");
+  preview.innerHTML = "";
+  selectedPhotos.forEach((src,index)=>{
+    const img = document.createElement("img");
+    img.src = src;
+    img.title = "Нажми, чтобы удалить";
+    img.onclick = ()=>{
+      URL.revokeObjectURL(selectedPhotos[index]);
+      selectedPhotos.splice(index,1);
+      renderPreviews();
+    };
+    preview.appendChild(img);
+  });
+}
+document.getElementById("cameraInput").addEventListener("change",e=>addFiles(e.target.files));
+document.getElementById("galleryInput").addEventListener("change",e=>addFiles(e.target.files));
 
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    const startup = document.getElementById("startup");
-    startup.style.opacity = "0";
-    setTimeout(() => startup.remove(), 750);
-  }, 1500);
-});
+function openHistory() {
+  document.getElementById("historyPanel").classList.add("show");
+  renderHistory();
+}
+function closeHistory() {
+  document.getElementById("historyPanel").classList.remove("show");
+}
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+  chats.forEach(chat=>{
+    const item = document.createElement("div");
+    item.className = "history-item";
+    const title = document.createElement("span");
+    title.textContent = chat.title;
+    const open = document.createElement("button");
+    open.textContent = "Открыть";
+    open.onclick = ()=>{
+      currentChat = chat;
+      renderChat();
+      closeHistory();
+    };
+    const rename = document.createElement("button");
+    rename.textContent = "✎";
+    rename.onclick = ()=>{
+      const name = prompt("Название чата:",chat.title);
+      if(name) { chat.title=name;saveChats();renderHistory(); }
+    };
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.onclick = ()=>{
+      chats = chats.filter(c=>c.id!==chat.id);
+      if(!chats.length) makeChat();
+      if(currentChat.id===chat.id) currentChat=chats[0];
+      saveChats();renderHistory();renderChat();
+    };
+    item.append(title,open,rename,del);
+    list.appendChild(item);
+  });
+}
+function newChat() {
+  makeChat();
+  renderChat();
+  closeHistory();
+}
 </script>
-
 </body>
 </html>
