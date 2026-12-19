@@ -1,4 +1,5 @@
 
+
 require("dotenv").config();
 
 const express = require("express");
@@ -12,7 +13,10 @@ app.use(express.static(path.join(__dirname, "public")));
 app.get("/api/health", (req, res) => {
   res.json({
     status: "online",
-    name: "OxygenGPT by Blen"
+    name: "OxygenGPT by Blen",
+    ai: process.env.GEMINI_API_KEY
+      ? "configured"
+      : "not_configured"
   });
 });
 
@@ -26,29 +30,34 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    if (!process.env.AI_API_KEY || !process.env.AI_BASE_URL || !process.env.AI_MODEL) {
+    if (!process.env.GEMINI_API_KEY) {
       return res.status(503).json({
-        error: "ИИ пока не подключён. Настройте API в Render."
+        error: "Gemini API не настроен."
       });
     }
 
     const response = await fetch(
-      `${process.env.AI_BASE_URL.replace(/\/$/, "")}/chat/completions`,
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.AI_API_KEY}`
+          "x-goog-api-key": process.env.GEMINI_API_KEY
         },
         body: JSON.stringify({
-          model: process.env.AI_MODEL,
-          messages: [
-            {
-              role: "system",
-              content: "Ты OxygenGPT by Blen — полезный, дружелюбный ИИ-помощник. Отвечай на русском и казахском."
-            },
-            { role: "user", content: message }
-          ]
+          systemInstruction: {
+            parts: [{
+              text: "Ты OxygenGPT by Blen — дружелюбный и умный ИИ-помощник. Отвечай на русском и казахском языках. Объясняй понятно и подробно."
+            }]
+          },
+          contents: [{
+            role: "user",
+            parts: [{ text: message }]
+          }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048
+          }
         })
       }
     );
@@ -56,15 +65,25 @@ app.post("/api/chat", async (req, res) => {
     const data = await response.json();
 
     if (!response.ok) {
+      console.error("Gemini:", data.error?.message);
+
       return res.status(502).json({
-        error: "Ошибка подключения к ИИ-провайдеру."
+        error: "Ошибка Gemini API."
       });
     }
 
+    const reply = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
+
     res.json({
-      reply: data.choices?.[0]?.message?.content || "Не удалось получить ответ."
+      reply: reply || "Не удалось получить ответ."
     });
+
   } catch (error) {
+    console.error("Server:", error.message);
+
     res.status(500).json({
       error: "Внутренняя ошибка сервера."
     });
@@ -74,5 +93,5 @@ app.post("/api/chat", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`OxygenGPT работает на порту ${PORT}`);
+  console.log(`OxygenGPT запущен на порту ${PORT}`);
 });
