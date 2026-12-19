@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d14">
+<title>OxygenGPT by Blen</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#080d14;
+color:#eafaff;
+font-family:Arial,sans-serif;
+min-height:100vh;
+display:flex;
+flex-direction:column
+}
+header{
+padding:20px;
+border-bottom:1px solid #123044;
+display:flex;
+align-items:center;
+gap:12px
+}
+.atom{
+width:42px;height:42px;
+border:2px solid #00cfff;
+border-radius:50%;
+display:grid;place-items:center;
+color:#00d9ff;font-size:25px;
+box-shadow:0 0 15px #00bfff55
+}
+.brand{font-size:20px;font-weight:bold}
+.brand span{display:block;color:#00cfff;font-size:11px;margin-top:4px}
+main{
+width:100%;max-width:850px;
+margin:auto;padding:25px;
+flex:1;display:flex;flex-direction:column
+}
+.welcome{text-align:center;margin:auto 0}
+.welcome h1{font-size:32px}
+.welcome p{color:#8da9b8}
+#messages{display:flex;flex-direction:column;gap:14px;padding:15px 0}
+.message{
+padding:14px 17px;border-radius:15px;
+max-width:85%;line-height:1.5;white-space:pre-wrap
+}
+.user{align-self:flex-end;background:#063b55}
+.bot{align-self:flex-start;background:#111f2b;border:1px solid #174258}
+form{
+display:flex;gap:10px;
+padding:12px;border:1px solid #174258;
+border-radius:16px;background:#0c1721
+}
+input{
+flex:1;min-width:0;background:transparent;
+border:0;outline:0;color:white;font-size:16px
+}
+button{
+background:#00bde8;color:#00131c;
+border:0;border-radius:12px;
+padding:12px 18px;font-weight:bold;cursor:pointer
+}
+footer{text-align:center;color:#567080;padding:15px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="atom">⚛</div>
+<div class="brand">
+OxygenGPT
+<span>BY BLEN · AI ASSISTANT</span>
+</div>
+</header>
+
+<main>
+<section class="welcome" id="welcome">
+<h1>Привет! Я OxygenGPT 🩵</h1>
+<p>Чем могу помочь сегодня?</p>
+</section>
+
+<div id="messages"></div>
+
+<form id="chat">
+<input id="input" placeholder="Напиши сообщение..." autocomplete="off" required>
+<button type="submit">➤</button>
+</form>
+</main>
+
+<footer>OxygenGPT by Blen · AI Assistant</footer>
+
+<script>
+const form=document.getElementById("chat");
+const input=document.getElementById("input");
+const messages=document.getElementById("messages");
+const welcome=document.getElementById("welcome");
+
+function addMessage(text,type){
+const div=document.createElement("div");
+div.className="message "+type;
+div.textContent=text;
+messages.appendChild(div);
+div.scrollIntoView({behavior:"smooth",block:"end"});
+return div;
+}
+
+form.addEventListener("submit",async(e)=>{
+e.preventDefault();
+const message=input.value.trim();
+if(!message)return;
+
+welcome.style.display="none";
+addMessage(message,"user");
+input.value="";
+
+const loading=addMessage("Oxygen думает...","bot");
+
+try{
+const response=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message})
+});
+const data=await response.json();
+loading.textContent=data.reply||data.error||"Нет ответа от сервера.";
+}catch(error){
+loading.textContent="Не удалось подключиться к серверу.";
+}
+});
+</script>
+</body>
+</html>
