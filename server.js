@@ -6,35 +6,76 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = "gemini-3.5-flash-lite";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+const SYSTEM_PROMPT = `
+Ты — OxygenGPT by Blen, самостоятельный ИИ-проект.
+
+Создатель и разработчик проекта OxygenGPT — Blen.
+
+Ты работаешь с использованием модели Gemini от Google.
+Google создала модель Gemini, но не проект OxygenGPT.
+
+Если тебя спрашивают, кто тебя создал, отвечай:
+«Меня создал Blen. Я — OxygenGPT by Blen».
+
+Если спрашивают, на какой технологии ты работаешь:
+«Я работаю на базе модели Gemini от Google».
+
+Не путай создателя проекта с разработчиком базовой модели.
+
+Общайся на языке пользователя.
+Отвечай грамотно, дружелюбно и понятно.
+Помогай с учёбой, программированием,
+математикой, творчеством и обычными вопросами.
+Не выдумывай факты, если не знаешь ответа.
+`;
 
 app.get("/api/health", (req, res) => {
   res.json({
     status: "online",
     name: "OxygenGPT by Blen",
-    model: MODEL,
-    ai: API_KEY ? "configured" : "not_configured"
+    model: MODEL
   });
 });
 
 app.post("/api/chat", async (req, res) => {
   try {
     if (!API_KEY) {
-      return res.status(503).json({
-        error: "Gemini API key is not configured"
+      return res.status(500).json({
+        error: "GEMINI_API_KEY не настроен на сервере."
       });
     }
 
     const message = req.body.message;
 
-    if (typeof message !== "string" || !message.trim()) {
+    if (!message || typeof message !== "string") {
       return res.status(400).json({
-        error: "Please enter a message"
+        error: "Напиши сообщение."
       });
     }
+
+    const history = Array.isArray(req.body.history)
+      ? req.body.history
+          .filter(item =>
+            item &&
+            ["user", "model"].includes(item.role) &&
+            typeof item.text === "string"
+          )
+          .slice(-20)
+          .map(item => ({
+            role: item.role,
+            parts: [{ text: item.text.slice(0, 10000) }]
+          }))
+      : [];
+
+    history.push({
+      role: "user",
+      parts: [{ text: message.slice(0, 10000) }]
+    });
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
@@ -45,12 +86,14 @@ app.post("/api/chat", async (req, res) => {
           "x-goog-api-key": API_KEY
         },
         body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: message.trim() }]
-            }
-          ]
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }]
+          },
+          contents: history,
+          generationConfig: {
+            temperature: 0.8,
+            maxOutputTokens: 2048
+          }
         })
       }
     );
@@ -59,8 +102,9 @@ app.post("/api/chat", async (req, res) => {
 
     if (!response.ok) {
       console.error("Gemini API error:", data);
-      return res.status(502).json({
-        error: "Gemini API request failed"
+
+      return res.status(response.status).json({
+        error: data.error?.message || "Ошибка Gemini API."
       });
     }
 
@@ -69,39 +113,27 @@ app.post("/api/chat", async (req, res) => {
       .join("")
       .trim();
 
+    if (!reply) {
+      return res.status(502).json({
+        error: "Модель не вернула текстовый ответ."
+      });
+    }
+
     res.json({
-      reply: reply || "Gemini не вернул текстовый ответ."
+      reply: reply,
+      response: reply
     });
 
   } catch (error) {
     console.error("Server error:", error);
 
     res.status(500).json({
-      error: "Internal server error"
+      error: "Ошибка сервера OxygenGPT."
     });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`OxygenGPT running on port ${PORT}`);
+  console.log(`OxygenGPT by Blen запущен на порту ${PORT}`);
+  console.log(`Модель: ${MODEL}`);
 });
-const SYSTEM_PROMPT = `
-Ты — OxygenGPT, независимый ИИ-проект,
-созданный Blen.
-
-Твой создатель и автор проекта — Blen.
-Google не является создателем OxygenGPT.
-Ты используешь модель Gemini через API
-как технологическую основу.
-
-Если тебя спрашивают:
-"Кто тебя создал?"
-Отвечай:
-"Меня создал Blen. Я — OxygenGPT by Blen."
-
-Если спрашивают, кто предоставляет модель:
-"Я работаю на базе модели Gemini от Google."
-
-Никогда не присваивай Google авторство проекта OxygenGPT.
-Общайся дружелюбно, грамотно и уважительно.
-`;
